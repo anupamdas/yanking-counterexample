@@ -1,0 +1,20 @@
+# Rocq / Coq
+*.vo
+*.vok
+*.vos
+*.glob
+*.aux
+.*.aux
+.lia.cache
+.nia.cache
+Makefile.coq
+Makefile.coq.conf
+.Makefile.coq.d
+# LaTeX
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+# Python
+__pycache__/

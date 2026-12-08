@@ -1,0 +1,251 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm,top=2cm,bottom=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\newcommand{\rocq}[1]{\texttt{#1}}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!50!black]{hyperref}
+
+\definecolor{acol}{HTML}{D55E00}  % the atom a of the premise (ends at the cut)
+\definecolor{bcol}{HTML}{0072B2}  % the identity's \bar a (ends at the cut)
+\definecolor{ccol}{HTML}{009E73}  % the identity's a (ends in the conclusion)
+
+\newcommand{\A}{{\color{acol}a}}
+\newcommand{\B}{{\color{bcol}\bar a}}
+\newcommand{\C}{{\color{ccol}a}}
+\newcommand{\rx}[1]{{\fboxsep=0.9pt\colorbox{black!9}{$#1$}}}
+
+\newcommand{\s}{\mathsf{s}}
+\newcommand{\m}{\mathsf{m}}
+\newcommand{\aid}{\mathsf{ai}{\downarrow}}
+\newcommand{\aiu}{\mathsf{ai}{\uparrow}}
+\newcommand{\sm}{\{\s,\m\}}
+\newcommand{\tu}{\mathsf{t}}
+\newcommand{\fu}{\mathsf{f}}
+\newcommand{\AC}{\mathrm{AC}}
+\newcommand{\ACU}{\mathrm{ACU}}
+\newcommand{\ACUp}{\mathrm{ACU}'}
+\newcommand{\lnum}[1]{\scriptstyle\color{black!55}#1}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlist{itemsep=2pt,topsep=4pt}
+
+
+\begin{document}
+\begin{center}
+{\LARGE Zigzags that cannot be yanked}\\[4pt]
+{\large in switch--medial derivations}\\[10pt]
+{\large Anupam Das}\\[3pt]
+{\normalsize with Claude (Anthropic)}\\[3pt]
+{\normalsize 8 December 2026}
+\end{center}
+\vspace{2pt}
+
+\begin{abstract}
+\noindent
+We give a derivation that uses only switch, medial, one atomic identity and one atomic cut, whose atomic flow consists of straight edges and a single identity--cut zigzag, but where no derivation with the same premise and conclusion has the yanked flow. Its yanked inference is inference (1.2) of Das and Rice~\cite{DR23}, on eight atoms, and the zigzag cannot be yanked even modulo \emph{all} valid linear equations. Setting aside trivial inferences, which reduce to non-trivial ones~\cite{Das13}, eight atoms is optimal. We also report an exhaustive search for single-zigzag derivations of the known minimal switch--medial-independent inferences. The unit-free results are mechanised in Rocq.
+\end{abstract}
+
+\section{Setting}
+
+Formulas are built from atoms $a,\bar a,b,\dots$ and units $\tu,\fu$ by $\land$ and $\lor$. We use the rules
+\[
+\begin{array}{@{}l@{\qquad\qquad}l@{}}
+\s:\ A\land(B\lor C)\to(A\land B)\lor C, &
+\m:\ (A\land B)\lor(C\land D)\to(A\lor C)\land(B\lor D),\\[2pt]
+\aid:\ \tu\to a\lor\bar a, &
+\aiu:\ a\land\bar a\to\fu,
+\end{array}
+\]
+in arbitrary contexts, with derivations taken modulo one of three equational theories:
+\begin{itemize}
+\item $\AC$ (\emph{unit-free}): associativity and commutativity only, and formulas contain no units. The atomic rules can then only be used in the forms $C\to C\land(a\lor\bar a)$ and $D\lor(a\land\bar a)\to D$.
+\item $\ACU$: $\AC$ together with the unit equations $A\land\tu=A$, $A\lor\fu=A$, $\tu\lor\tu=\tu$ and $\fu\land\fu=\fu$, called U in~\cite[Def.~4]{Das13}. These are also the equations of SKS \cite[Def.~2.4]{GG08}.
+\item $\ACUp$: all valid linear equations, i.e.\ $\ACU$ together with $A\land\fu=\fu$ and $A\lor\tu=\tu$; the resulting unit equations are called U$'$ in~\cite[\S4]{Das13} (see also~\cite[Def.~2.2]{DR23}). These laws can delete atoms, so we use $\ACUp$ only to state negative results in their strongest form.
+\end{itemize}
+Since $\AC\subseteq\ACU\subseteq\ACUp$, derivability grows from left to right.
+
+\paragraph{Zigzags and yanking.}
+Atomic flows~\cite{GG08} trace atom occurrences through a derivation, one edge per occurrence. An $\aid$-vertex has two lower edges, an $\aiu$-vertex has two upper edges, and $\s$ and $\m$ create no vertices. We consider derivations $\Phi\colon P\to Q$ in $\{\s,\m,\aid,\aiu\}$ with one $\aid$ instance, introducing $\C\lor\B$, and one $\aiu$ instance, which cuts that $\B$ against an occurrence $\A$ in the premise $P$. The identity's $\C$ then ends up in the conclusion $Q$, since $\s$ and $\m$ neither create nor delete atoms. The flow of $\Phi$ is a set of straight edges plus one zigzag
+\[
+\A \text{ in } P \;\longrightarrow\; \aiu \;\longleftarrow\; \B \;\longleftarrow\; \aid \;\longrightarrow\; \C \text{ in } Q,
+\]
+as in Figure~\ref{fig:flow}. In derivations, colour tells the two copies of $a$ apart: $\A$ is the premise's copy, which is cut, and $\C$ is the identity's copy, which reaches $Q$. \emph{Yanking} replaces the zigzag by a single edge from the $\A$ in $P$ to the $\C$ in $Q$. Throughout, $P$ and $Q$ are unit-free, which is without loss of generality~\cite[\S4]{Das13}. Renaming occurrences along edges, we may assume that all atoms are positive and pairwise distinct within $P$ and within $Q$, and that each straight edge joins two occurrences of the same atom.
+
+\begin{observation}\label{obs}
+Let $E\in\{\AC,\ACU\}$. Then $\Phi$ can be yanked modulo $E$ (some derivation $P\to Q$ modulo $E$ has the yanked flow) iff the \emph{yanked inference} $P\to Q$ is $\sm$-derivable modulo $E$. The reason is that a flow without vertices comes from a derivation without atomic rules, and since the atoms are distinct within $P$ and within $Q$, every $\sm$-derivation $P\to Q$ has the yanked flow. The yanked inference is always a valid linear inference: read $\bar a$ as $\neg a$, and every rule instance in $\Phi$ becomes sound.
+\end{observation}
+
+\paragraph{Trivial inferences.}
+Following~\cite[Def.~33]{Das13}, a linear inference $\varphi\to\psi$ is \emph{trivial at} an atom $x$ if $\varphi[\tu/x]\to\psi[\fu/x]$ is still valid, and \emph{trivial} if it is trivial at some atom. The simplest example is mix, $a\land b\to a\lor b$. Trivial inferences reduce to non-trivial ones: each is derivable from a linear inference on fewer atoms that is trivial nowhere, using that inference together with $\s$ and $\m$ modulo $\ACU$~\cite[Thm.~34]{Das13}. So if a zigzag with a trivial yanked inference could not be yanked modulo $\ACU$, a smaller non-trivial inference would already fail to be $\sm$-derivable modulo $\ACU$. We therefore consider only zigzags whose yanked inference is non-trivial.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=5.6mm,y=5.6mm,line width=0.9pt,
+  lab/.style={font=\small,inner sep=1.5pt}]
+  % ---- flow of Phi ----
+  \foreach \i/\l in {0/z,1/w,2/x,3/x',4/y,5/y',6/z'} {
+    \draw (\i,4) -- (\i,0);
+    \node[lab,above] at (\i,4) {$\l$};
+    \node[lab,below] at (\i,0) {$\l$};
+  }
+  \draw[acol] (7.3,4) -- (7.3,1.2) arc[start angle=180,end angle=270,radius=0.5];
+  \draw[bcol] (7.8,0.7) arc[start angle=270,end angle=360,radius=0.5] -- (8.3,2.8)
+              arc[start angle=180,end angle=90,radius=0.5];
+  \draw[ccol] (8.8,3.3) arc[start angle=90,end angle=0,radius=0.5] -- (9.3,0);
+  \node[lab,above,acol] at (7.3,4) {$a$};
+  \node[lab,below,ccol] at (9.3,0) {$a$};
+  \node[lab,right,bcol] at (8.3,1.9) {$\bar a$};
+  \node[lab,above=1pt] at (8.8,3.3) {$\scriptstyle\aid$};
+  \node[lab,below=1pt] at (7.8,0.7) {$\scriptstyle\aiu$};
+  \node[font=\small] at (4.65,-1.6) {flow of $\Phi$};
+  % ---- arrow ----
+  \draw[->,line width=0.7pt] (10.6,2) -- (12.4,2) node[midway,above,font=\small] {yank};
+  % ---- yanked flow ----
+  \begin{scope}[xshift=76mm]
+    \foreach \i/\l in {0/z,1/w,2/x,3/x',4/y,5/y',6/z',7/a} {
+      \draw (\i,4) -- (\i,0);
+      \node[lab,above] at (\i,4) {$\l$};
+      \node[lab,below] at (\i,0) {$\l$};
+    }
+    \node[font=\small,align=center] at (3.5,-1.75) {yanked flow: no derivation\\ $P\to Q$ has it (Theorem~\ref{thm:main})};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: the flow of the eight-atom derivation~\eqref{eq:main}, seven straight edges and one zigzag. Right: the yanked flow.}
+\label{fig:flow}
+\end{figure}
+
+\section{Eight atoms, robust to units}
+
+Let
+\[
+P \;:=\; (z\lor(w\land a))\land\bigl((x\land x')\lor((y\lor y')\land z')\bigr),
+\qquad
+Q \;:=\; \bigl((z\lor(w\land x))\land(x'\lor y)\bigr)\lor\bigl((a\lor y')\land z'\bigr).
+\]
+This is inference~(1.2) of~\cite{DR23} (numbered (3.3) in its Section~3) with $w'$ renamed to $a$. The following derivation modulo $\AC$ has a single zigzag on $a$, with the identity placed beside $y$. Shading marks the redex of the next step.
+\begin{equation}\label{eq:main}
+\begin{array}{@{}r@{\quad}r@{\quad}l@{}}
+\lnum{1} & & (z\lor(w\land\A))\land\bigl((x\land x')\lor((\rx{y}\lor y')\land z')\bigr)\\
+\lnum{2} & \aid & (z\lor(w\land\A))\land\bigl((x\land x')\lor((\rx{y\land(\C\lor\B)}\lor y')\land z')\bigr)\\
+\lnum{3} & \s & (z\lor(w\land\A))\land\bigl((x\land x')\lor\rx{((y\land\B)\lor\C\lor y')\land z'}\bigr)\\
+\lnum{4} & \s & \rx{(z\lor(w\land\A))\land\bigl((x\land x')\lor(y\land\B)\lor((\C\lor y')\land z')\bigr)}\\
+\lnum{5} & \s & \bigl((z\lor(w\land\A))\land\rx{(x\land x')\lor(y\land\B)}\bigr)\lor((\C\lor y')\land z')\\
+\lnum{6} & \m & \bigl(\rx{(z\lor(w\land\A))\land(x\lor\B)}\land(x'\lor y)\bigr)\lor((\C\lor y')\land z')\\
+\lnum{7} & \s & \bigl((z\lor(w\land\rx{\A\land(x\lor\B)}))\land(x'\lor y)\bigr)\lor((\C\lor y')\land z')\\
+\lnum{8} & \s & \bigl((z\lor(w\land(\rx{\A\land\B}\lor x)))\land(x'\lor y)\bigr)\lor((\C\lor y')\land z')\\
+\lnum{9} & \aiu & \bigl((z\lor(w\land x))\land(x'\lor y)\bigr)\lor((\C\lor y')\land z')
+\end{array}
+\end{equation}
+Line~9 is $Q$. That this is a derivation with a single zigzag is mechanised as \rocq{zigzag\_exists}, and the validity of $P\to Q$ as \rocq{P\_Q\_valid} (Section~\ref{sec:rocq}).
+
+\begin{theorem}\label{thm:main}
+$P\to Q$ is not derivable in $\sm$ modulo $\ACUp$. Hence the zigzag in~\eqref{eq:main} cannot be yanked, whether modulo $\AC$, modulo $\ACU$, or modulo any theory of valid linear equations.
+\end{theorem}
+
+\begin{proof}
+This is the $\sm$-independence of (1.2) in~\cite{DR23}. Directly: modulo $\AC$, $P$ has exactly eight one-step $\sm$-successors, and none of them implies $Q$ (\cite[App.~A.5]{DR23}; we re-checked this by computer). Since $\s$ and $\m$ are sound and $P\neq Q$ modulo $\AC$, there is no derivation modulo $\AC$; this case is mechanised as \rocq{P\_not\_sm\_derivable}, by a different argument (Section~\ref{sec:rocq}). Since $P\to Q$ is non-trivial and $P,Q$ are unit- and negation-free, any derivation modulo $\ACUp$ would yield one modulo $\AC$ \cite[Prop.~2.18]{DR23}.
+\end{proof}
+
+\begin{corollary}\label{cor:ten}
+Let $b$ and $c$ be fresh atoms, and write $Q[c/a]$ for $Q$ with $a$ renamed to $c$. The ten-atom linear inference
+\[
+P\land(c\lor b)\;\to\;Q[c/a]\lor(a\land b)
+\]
+is $\sm$-derivable modulo $\AC$ in ten steps. Take lines 2--8 of~\eqref{eq:main} with $c$ for the identity's $a$ and $b$ for $\bar a$, preceded by two switches that move $c\lor b$ from top level to beside $y$, and followed by two switches that move $a\land b$ out to top level (mechanised as \rocq{ten\_atom\_derivable}). Yet $P\to Q$, obtained by identifying $c$ with $a$ and cancelling $b$ against $a$, is not $\sm$-derivable even modulo $\ACUp$.
+\end{corollary}
+
+\begin{proposition}[size]\label{prop:size}
+Every non-trivial linear inference on at most seven atoms is $\sm$-derivable modulo $\AC$ \cite[Thm.~2.13]{DR23}. So a zigzag with a non-trivial yanked inference on at most seven atoms can be yanked in every setting, and~\eqref{eq:main} is smallest possible. It is also smallest among zigzags that cannot be yanked even modulo $\ACUp$, since every linear inference on at most seven atoms, trivial or not, is $\sm$-derivable modulo $\ACUp$ \cite[Thm.~2.9]{DR23}.
+\end{proposition}
+
+\paragraph{How the derivation works.}
+Going from $P$ to $Q$, three atoms change place: $a$ takes $y$'s place in $(\,\cdot\lor y')\land z'$, $x$ takes $a$'s place beside $w$, and $y$ joins $x'$. In~\eqref{eq:main} the identity next to $y$ lets its copy $\C$ take $y$'s place at once (line~3). Then $y$, carrying $\B$, leaves the scope of $z'$ (line~4), and the medial pairs $x$ with $\B$ and $x'$ with $y$ (line~6). Once $x\lor\B$ has been switched in beside $w\land\A$, the cut removes $\A$ together with $\B$ (lines~7--9). In effect, $\B$ stands in for $a$ in the medial before $a$ has moved.
+
+Semantically, read $\bar a$ as $\neg a$. Then lines~3--7 of~\eqref{eq:main} denote Boolean functions strictly between $P$ and $Q$. Inference (1.2) is logically minimal~\cite{DR23}, so no linear formula on these atoms denotes such a function. The zigzag thus lets the derivation pass through non-linear interpolants, which no $\sm$-derivation from $P$ to $Q$ can visit.
+
+\section{Exhaustive search without units}\label{sec:search}
+
+\paragraph{Method.}
+We work with relation webs (cographs), which identify formulas up to $\AC$~\cite[\S4]{DR23}. Fix the zigzag atom $a$ of $P$. States are pairs (phase, web), where phase $0$ is before the identity, phase $1$ between identity and cut, and phase $2$ after the cut. The moves are: $\s$ and $\m$ in every phase; $C\to C\land(a\lor\bar a)$, introducing a new copy of $a$, for every module (subformula up to $\AC$) $C$, from phase 0 to 1; and $D\lor(a\land\bar a)\to D$ on the premise's copy of $a$, from phase 1 to 2. We prune every state that, read with $\bar a:=\neg a$, is not implied by $P$ or does not imply $Q$. The pruning is sound because every rule instance is valid under that reading. The search is therefore exhaustive for single-zigzag derivations modulo $\AC$, with the identity and the cut at arbitrary positions and times.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lccl@{}}
+\toprule
+yanked inference (numbering of~\cite{DR23}) & atoms & single-zigzag derivation? & zigzag atom\\
+\midrule
+(1.1) & 8 & no & ---\\
+(1.2) & 8 & yes & $w'$ only\\
+(1.3) and its dual & 8 & no & ---\\
+(7.1), (7.2), (7.3), (7.5) and their duals & 9 & no & ---\\
+(7.4) and its dual & 9 & yes & $x'$ only\\
+(3.1), the 3--2 pigeonhole inference & 10 & yes & $w$ or $x$\\
+\bottomrule
+\end{tabular}
+\caption{None of these inferences is $\sm$-derivable modulo $\AC$. Each listed (1.$i$) and (7.$i$) is valid, non-trivial, and has no one-step $\sm$-successor implying its conclusion, consistent with the minimality established in~\cite{DR23}.}
+\label{tab:search}
+\end{table}
+
+\paragraph{Further observations.}
+\begin{itemize}
+\item For (1.2), up to $\AC$ there are exactly three identity placements that lead to $Q$: conjoined to $y$, to $(y\lor y')\land z'$, or to the whole premise. Dually, there are three cut placements: $a\land\bar a$ as a disjunct beside $x$, beside $(w\land x)\lor z$, or beside the whole conclusion.
+\item A single zigzag suffices for the pigeonhole inference (3.1), for which \cite[Rem.~3.1]{DR23} uses a contraction loop. This is consistent with \cite[Ex.~3.3]{DR23}, which derives (3.1) from one instance of (1.2) and switches.
+\item \emph{Switch alone.} With medial removed, (1.2) has no single-zigzag derivation, so medial is essential to the example. More generally, we searched all valid linear inferences on at most five atoms: every inference with a single-zigzag derivation in $\{\s,\aid,\aiu\}$ is already $\s$-derivable. This is what one expects from cut elimination in multiplicative linear logic, the home of switch.
+\end{itemize}
+
+\section{Mechanisation in Rocq}\label{sec:rocq}
+
+The unit-free results are formalised in Rocq, in the directory \texttt{rocq/} of the accompanying repository, \url{https://github.com/anupamdas/yanking-counterexample}. Formulas are negation- and unit-free, AC is an inductive congruence, and $\s$, $\m$, $\aid$, $\aiu$ apply in arbitrary contexts, the atomic rules in their unit-free forms with $\bar a$ an atom of its own. The main statements, in \texttt{Example.v}, are:
+\begin{itemize}
+\item \rocq{zigzag\_exists}: derivation~\eqref{eq:main} is a derivation from $P$ to $Q$ modulo $\AC$ with exactly one identity and one cut, connected as a zigzag;
+\item \rocq{P\_Q\_valid}: the yanked inference $P\to Q$ is valid;
+\item \rocq{P\_not\_sm\_derivable}: $P\to Q$ has no $\sm$-derivation modulo $\AC$, the unit-free case of Theorem~\ref{thm:main}; \rocq{not\_yankable} combines this with \rocq{zigzag\_exists};
+\item \rocq{ten\_atom\_derivable}: Corollary~\ref{cor:ten}.
+\end{itemize}
+All four are closed under the global context, so they use no axioms.
+
+The non-derivability proof uses relation webs rather than the one-step analysis of~\cite{DR23}. Write $W_F(x,y)$ for the connective at the least common ancestor of $x$ and $y$ in $F$. The invariant along a derivation from $P$ is: either $W_F=W_P$, or some assignment makes $F$ true and $Q$ false. AC steps preserve webs, and $\s$ and $\m$ are sound (\texttt{Webs.v}). In a linear formula, the atom sets of the parts of a switch or medial redex are modules of the web with prescribed edges, and the step changes the web only between those parts. Every redex in a formula with web $W_P$ is therefore described by one of finitely many assignments of the eight atoms to the parts of the redex. For each such assignment satisfying the edge and module conditions (6 for switch, 8 for medial), a computation by \texttt{vm\_compute} finds a maximal clique of the new web that is true while $Q$ is false. A clique lemma turns that clique into a countermodel for the successor, and $Q$ has neither property.
+
+Not mechanised are the passage to units (via~\cite[Prop.~2.18]{DR23}), Proposition~\ref{prop:size}, which rests on~\cite{DR23}, and the searches of Section~\ref{sec:search}. Python scripts for the searches are in \texttt{search/}.
+
+\section*{AI Declaration}
+This note was prepared with Claude (Anthropic), an AI model, under the guidance of Anupam Das. Claude carried out the computer searches of Section~\ref{sec:search} and the Rocq mechanisation of Section~\ref{sec:rocq}, and helped prepare the text. Anupam Das posed the question, directed the work, revised the note, and takes responsibility for its contents.
+
+\begin{small}
+\begin{thebibliography}{9}
+\bibitem{Das13}
+A.~Das.
+\newblock Rewriting with linear inferences in propositional logic.
+\newblock In \emph{RTA 2013}, LIPIcs~21, 158--173, 2013.
+
+\bibitem{DR21}
+A.~Das and A.~A.~Rice.
+\newblock New minimal linear inferences in Boolean logic independent of switch and medial.
+\newblock In \emph{FSCD 2021}, LIPIcs~195, 14:1--14:19, 2021.
+
+\bibitem{DR23}
+A.~Das and A.~Rice.
+\newblock Enumerating independent linear inferences.
+\newblock \emph{Logical Methods in Computer Science} 19(2):11, 2023.
+\newblock Extended version of~\cite{DR21}; \href{https://arxiv.org/abs/2111.05209}{arXiv:2111.05209}.
+
+\bibitem{GG08}
+A.~Guglielmi and T.~Gundersen.
+\newblock Normalisation control in deep inference via atomic flows.
+\newblock \emph{Logical Methods in Computer Science} 4(1:9), 2008.
+\end{thebibliography}
+\end{small}
+
+\end{document}

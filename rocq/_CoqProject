@@ -1,0 +1,6 @@
+-Q theories Zigzag
+theories/Syntax.v
+theories/ACNorm.v
+theories/Webs.v
+theories/Example.v
+theories/Summary.v
